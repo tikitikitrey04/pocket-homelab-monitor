@@ -1,0 +1,24 @@
+# ArduinoJson is ESPHome's built-in JSON dependency (7.4.3 in ESPHome 2026.12.2).
+# HTTP runs on a dedicated task, not in an ESPHome HTTP action/main-loop lambda.
+json:
+
+esphome:
+  includes:
+    - includes/kuma_timing.h
+    - includes/kuma_parser.h
+    - includes/kuma_freshness.h
+    - includes/kuma_reader.h
+    - includes/kuma_vpn_diagnostics.h
+    - includes/kuma_client.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          pocket_monitor::kuma().configure("${kuma_base_url}", "${kuma_status_page}");
+
+interval:
+  - interval: 200ms
+    then:
+      - lambda: |-
+          pocket_monitor::kuma().tick(id(wifi_client).is_connected(),
+                                      id(tailscale_client).is_connected());

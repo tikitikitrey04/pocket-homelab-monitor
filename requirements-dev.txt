@@ -1,0 +1,2 @@
+# Match the ESPHome version used for initial configuration validation.
+esphome==2026.12.2

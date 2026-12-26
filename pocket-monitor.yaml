@@ -1,0 +1,38 @@
+substitutions:
+  device_name: pocket-monitor
+  friendly_name: Pocket Homelab Monitor
+  kuma_base_url: "http://100.99.8.68:3001"
+  kuma_status_page: "pocket-monitor"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2026.12.2
+  on_boot:
+    priority: -100
+    then:
+      - logger.log:
+          tag: pocket.boot
+          level: INFO
+          format: "Pocket Homelab Monitor V0.7: data freshness and fault handling."
+      - script.execute: report_wifi_status
+
+esp32:
+  # Compatible C3 profile; no board-specific peripherals or pin aliases are used.
+  board: esp32-c3-devkitm-1
+  variant: esp32c3
+  flash_size: 4MB
+  framework:
+    type: esp-idf
+
+# Native USB on the SuperMini, rather than GPIO UART0 or USB OTG CDC.
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+  baud_rate: 115200
+  level: DEBUG
+
+packages:
+  wifi: !include packages/wifi.yaml
+  diagnostics: !include packages/diagnostics.yaml
+  tailscale: !include packages/tailscale.yaml
+  uptime_kuma: !include packages/uptime-kuma.yaml

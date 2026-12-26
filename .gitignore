@@ -1,0 +1,33 @@
+# Local credentials (the example is safe to track).
+secrets.yaml
+secrets.yml
+.env
+.env.*
+!.env.example
+
+# Python environments and caches.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ESPHome / ESP-IDF / PlatformIO generated files, including embedded credentials.
+.esphome/
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+dependencies.lock
+*.bin
+*.elf
+*.map
+*.esphomebundle.tar.gz
+*.log
+
+# macOS metadata.
+.DS_Store

@@ -1,0 +1,16 @@
+{
+  "config": {"title": "Synthetic test page"},
+  "publicGroupList": [
+    {"name": "Group A", "monitorList": [
+      {"id": 101, "name": "Web service"},
+      {"id": 102, "name": "Storage"},
+      {"id": 103, "name": "Starting service"}
+    ]},
+    {"name": "Group B", "monitorList": [
+      {"id": 104, "name": "Maintenance \u2713"},
+      {"id": 105, "name": "Empty history"},
+      {"id": 106, "name": "Unrecognized status"}
+    ]}
+  ],
+  "maintenanceList": []
+}

@@ -1,0 +1,75 @@
+# v0.5.51: ESP-IDF 6.1 support plus no-PSRAM ESP32-C3 restart fixes.
+# Pin BOTH the minimal package and its external component to the same commit.
+packages:
+  upstream_tailscale_core:
+    url: https://github.com/Csontikka/esphome-tailscale
+    ref: aad4320f677dfa2a45ccd56d2dbc627897cc0d81
+    files:
+      - packages/tailscale/tailscale-core.yaml
+    refresh: never
+
+# A single mapping replaces the upstream list during ESPHome package merging.
+# A list here would append another source and leave upstream's ref: main active.
+external_components:
+  source:
+    type: git
+    url: https://github.com/Csontikka/esphome-tailscale.git
+    ref: aad4320f677dfa2a45ccd56d2dbc627897cc0d81
+  components: [tailscale]
+  refresh: never
+
+tailscale:
+  id: tailscale_client
+  auth_key: !secret tailscale_auth_key
+  hostname: pocket-monitor
+  max_peers: 4
+  derp_region: 21
+  netcheck_override: false
+  derp_tls_verify: true
+  disable_telemetry: true
+
+esphome:
+  includes:
+    - <esp_heap_caps.h>
+    - <esp_log_level.h>
+  on_boot:
+    priority: -90
+    then:
+      # The control-plane error handler can print server response text.
+      # Keep that native tag silent; project status logs contain no keys.
+      - lambda: |-
+          esp_log_level_set("ml_coord", ESP_LOG_NONE);
+      - script.execute: report_tailscale_status
+
+esp32:
+  framework:
+    sdkconfig_options:
+      # The vendored library has an optional configuration HTTP server.
+      CONFIG_ML_ENABLE_CONFIG_HTTPD: "n"
+
+logger:
+  # Main device configuration keeps USB_SERIAL_JTAG at 115200 baud.
+  logs:
+    # Upstream INFO messages print an auth-key prefix; suppress those messages.
+    tailscale: WARN
+    ml_coord: NONE
+
+script:
+  - id: report_tailscale_status
+    mode: single
+    then:
+      - lambda: |-
+          const bool connected = id(tailscale_client).is_connected();
+          const std::string ip = connected ? id(tailscale_client).get_vpn_ip() : "";
+          const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+          ESP_LOGI("pocket.tailscale",
+                   "Status: %s | IP: %s | heap_free=%u B | heap_largest=%u B",
+                   connected ? "CONNECTED" : "DISCONNECTED",
+                   ip.empty() ? "-" : ip.c_str(),
+                   static_cast<unsigned>(heap_caps_get_free_size(caps)),
+                   static_cast<unsigned>(heap_caps_get_largest_free_block(caps)));
+
+interval:
+  - interval: 10s
+    then:
+      - script.execute: report_tailscale_status

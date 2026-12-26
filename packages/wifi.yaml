@@ -1,0 +1,31 @@
+wifi:
+  output_power: 8.5dB
+  id: wifi_client
+  networks:
+    - ssid: !secret wifi_ssid_1
+      password: !secret wifi_password_1
+    - ssid: !secret wifi_ssid_2
+      password: !secret wifi_password_2
+
+  # Scan all saved networks; use DHCP for each network.
+  fast_connect: false
+  # Keep offline serial diagnostics running. ESPHome still retries connections.
+  reboot_timeout: 0s
+  # Development baseline; battery power management belongs to V0.9.
+  power_save_mode: none
+
+  on_connect:
+    then:
+      - logger.log:
+          tag: pocket.wifi
+          level: INFO
+          format: "Wi-Fi connected."
+      - script.execute: report_wifi_status
+
+  on_disconnect:
+    then:
+      - logger.log:
+          tag: pocket.wifi
+          level: WARN
+          format: "Wi-Fi disconnected; automatic reconnection is active."
+      - script.execute: report_wifi_status

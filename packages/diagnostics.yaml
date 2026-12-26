@@ -1,0 +1,25 @@
+script:
+  - id: report_wifi_status
+    mode: single
+    then:
+      - if:
+          condition:
+            wifi.connected:
+          then:
+            - lambda: |-
+                // Use the buffer APIs provided by ESPHome 2026.12.2.
+                char ssid[wifi::SSID_BUFFER_SIZE]{};
+                char ip[network::IP_ADDRESS_BUFFER_SIZE]{};
+                ESP_LOGI("pocket.wifi", "Status: CONNECTED | SSID: %s | IP: %s",
+                         id(wifi_client).wifi_ssid_to(ssid),
+                         id(wifi_client).get_ip_addresses()[0].str_to(ip));
+          else:
+            - logger.log:
+                tag: pocket.wifi
+                level: INFO
+                format: "Status: DISCONNECTED | scanning/retrying saved networks."
+
+interval:
+  - interval: 10s
+    then:
+      - script.execute: report_wifi_status
